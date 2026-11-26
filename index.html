@@ -208,6 +208,9 @@ textarea{min-height:80px;resize:vertical}
 .gtepki{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.gtepki input{flex:1 1 200px;min-width:0}
 .gkartlar{display:flex;flex-direction:column;gap:12px}.gyok li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .gordu-not{background:var(--good-soft);color:var(--good);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.duyuru{border-left:4px solid var(--accent);background:var(--paper);border-radius:10px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.duyuru-alt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.dliste{display:flex;flex-direction:column;gap:12px}
 .pfoot{text-align:center;margin-top:4px}.pfoot button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;cursor:pointer;padding:6px}
 .pmain{max-width:640px;width:100%;margin:0 auto;padding:20px 16px 104px;display:flex;flex-direction:column;gap:16px}
 .bnav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:20}
@@ -449,7 +452,7 @@ async function yukle(){
   G=gl[0];if(!G) throw new Error('Bu hesaba bağlı bir grup bulunamadı.');
   const bas=addDays(G.donem_bas<G.yil_bas?G.donem_bas:G.yil_bas,-14);
   const ogrt=ME.rol==='ogretmen';
-  const [ogr,gor,hed,isr,kay,odv,den,son,nt,du,sab,sabg,dos,alc,bil,deg,vp]=await Promise.all([
+  const [ogr,gor,hed,isr,kay,odv,den,son,nt,du,sab,sabg,dos,alc,bil,deg,vp,dy,dyo]=await Promise.all([
     q(sb.from('ogrenciler').select('*').order('ad')),
     q(sb.from('gorevler').select('*')),
     q(sb.from('gorev_hedefleri').select('*').limit(20000)),
@@ -467,9 +470,11 @@ async function yukle(){
     q(sb.from('bildirimler').select('*').order('olusturma',{ascending:false}).limit(100)),
     q(sb.from('degerlendirmeler').select('*')),
     ogrt?q(sb.from('profiller').select('id,kullanici_adi,sifre_degisti').eq('rol','veli')):Promise.resolve([]),
+    q(sb.from('duyurular').select('*').order('olusturma',{ascending:false}).limit(60)),
+    q(sb.from('duyuru_okumalari').select('*')),
   ]);
   const s={settings:ayarlarOku(G),students:[],tasks:[],marks:{},logs:[],exams:[],notes:[],durum:[],notifs:[],templates:[],files:[],evals:{}};
-  s.students=ogr.map(o=>({id:o.id,name:o.ad,parent:o.veli_ad||'',vis:o.gorunur,activeSince:o.aktif_bas,askida:o.askida,kod:o.veli_kodu,veliVar:!!o.veli_id,veliAd:(vp.find(p=>p.id===o.veli_id)||{}).kullanici_adi||null,veliSifre:!!(vp.find(p=>p.id===o.veli_id)||{}).sifre_degisti}));
+  s.students=ogr.map(o=>({id:o.id,name:o.ad,parent:o.veli_ad||'',vis:o.gorunur,activeSince:o.aktif_bas,askida:o.askida,kod:o.veli_kodu,veliVar:!!o.veli_id,veliId:o.veli_id,veliAd:(vp.find(p=>p.id===o.veli_id)||{}).kullanici_adi||null,veliSifre:!!(vp.find(p=>p.id===o.veli_id)||{}).sifre_degisti}));
   const tg={};hed.forEach(h=>(tg[h.gorev_id]=tg[h.gorev_id]||[]).push(h.ogrenci_id));
   s.tasks=gor.map(t=>({id:t.id,type:t.tur,ders:t.ders,title:t.baslik,desc:t.aciklama||'',given:t.verilis,due:t.son_gun,hedef:t.hedef,birim:t.birim,targets:tg[t.id]||[]}));
   isr.forEach(m=>{s.marks[m.gorev_id+'|'+m.ogrenci_id]={status:m.durum,at:tarihTR(m.isaret_zamani),tnote:m.ogretmen_notu,seen:m.goruldu,yapilan:m.yapilan,secim:m.veli_secim,vnote:m.veli_notu};});
@@ -488,6 +493,8 @@ async function yukle(){
   deg.forEach(d=>{s.evals[d.ogrenci_id]=d.metin||'';});
   if(!ogrt) ui.sid=(s.students[0]||{}).id||null;
   s.notifs=bil.map(b=>({id:b.id,sid:ui.sid,text:b.metin,at:tarihTR(b.olusturma),go:b.hedef,read:b.okundu}));
+  s.duyurular=dy.map(d=>({id:d.id,metin:d.metin,zaman:d.olusturma}));
+  s.okuyan={};dyo.forEach(o=>{(s.okuyan[o.duyuru_id]=s.okuyan[o.duyuru_id]||new Set()).add(o.veli_id);});
   S=s;
 }
 
@@ -915,7 +922,7 @@ function vLogin(){
 function tShell(body){
   const pend=pendingList().length,openN=threads().filter(t=>t.open).length;
   const gYeni=gunlukBekleyen(TODAY).length;
-  const nav=[['pano','Pano'],['gunluk','Günlük',gYeni],['gorevler','Görevler'],['kontrol','Kontrol',pend],['notlar','Notlar',openN],['denemeler','Denemeler'],['dosyalar','Dosyalar'],['ogrenciler','Öğrenciler'],['grup','Enler ve akış'],['ayarlar','Ayarlar']];
+  const nav=[['pano','Pano'],['gunluk','Günlük',gYeni],['gorevler','Görevler'],['kontrol','Kontrol',pend],['notlar','Notlar · Duyuru',openN],['denemeler','Denemeler'],['dosyalar','Dosyalar'],['ogrenciler','Öğrenciler'],['grup','Enler ve akış'],['ayarlar','Ayarlar']];
   return `<header class="top"><div class="brand"><span class="logo">${LOGO}</span><div><strong>Ödev Takip Defteri</strong><small>${esc(S.settings.className)}</small></div></div>
    <div class="top-r"><span class="role">${esc(ME.ad)}</span><button class="btn ghost sm" data-a="refresh" title="Verileri yenile">Yenile</button><button class="iconbtn" data-a="bell" aria-label="Bildirimler">${BELL}${(()=>{const u=S.notifs.filter(n=>!n.read).length;return u?`<span class="badge">${u}</span>`:'';})()}</button><button class="btn ghost sm" data-a="logout">Çıkış</button></div></header>
    <div class="tbody"><nav class="side" aria-label="Öğretmen menüsü">${nav.map(([v,l,b])=>`<button class="nav ${ui.view===v?'on':''}" data-a="go" data-v="${v}">${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>
@@ -955,7 +962,7 @@ function vPano(){
   const lf=sts.map(s=>[s,longFlags(s.id)]).filter(x=>x[1].length);
   const up=S.tasks.filter(t=>t.due>=TODAY).sort((a,b)=>a.due.localeCompare(b.due));
   const en=enler('hafta');
-  return `<div class="head"><div><h1>Pano</h1><p>${fmtLong(TODAY)} · ${sts.length} öğrenci</p></div><div class="row-btns"><button class="btn" data-a="go" data-v="gorevler">Şablondan gönder</button><button class="btn pri" data-a="newtask">+ Yeni görev</button></div></div>
+  return `<div class="head"><div><h1>Pano</h1><p>${fmtLong(TODAY)} · ${sts.length} öğrenci</p></div><div class="row-btns"><button class="btn" data-a="go" data-v="notlar">📣 Duyuru yaz</button><button class="btn" data-a="go" data-v="gorevler">Şablondan gönder</button><button class="btn pri" data-a="newtask">+ Yeni görev</button></div></div>
   <section class="card alert"><div class="card-h"><h2>İlgilenilmesi gerekenler</h2><span class="small muted">${fl.length?fl.length+' konu · kırmızılar önce':''}</span></div>
    ${fl.length?flagsHtml(fl):'<p class="empty">Bugün ilgilenilmesi gereken bir konu yok.</p>'}</section>
   <div class="tiles">
@@ -1081,9 +1088,30 @@ function vKontrol(){
    <li>Görev verirken “hedef miktar” yazarsanız (örn. 40 soru) değerlendirmesi kolaylaşır.</li></ul></details>
   ${pend.length?Object.values(byT).map(g=>`<section class="card"><div class="card-h"><div><div class="type">${TUR[g.t.type]} · son gün ${fmt(g.t.due)}</div><h2>${esc(g.t.title)}</h2></div>${g.items.some(x=>x.m.status==='veli_tam')?`<button class="btn sm" data-a="approveall" data-t="${g.t.id}">“Tamamlandı” olanları onayla</button>`:''}</div><ul class="list">${g.items.map(pendRow).join('')}</ul></section>`).join(''):'<section class="card"><p class="empty">Kontrol bekleyen işaret yok.</p></section>'}`;
 }
+/* ---------- duyurular ---------- */
+const tarihSaat=ts=>{const d=new Date(ts);return fmt(iso(d))+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});};
+function duyuruAlicilari(){return S.students.filter(s=>s.veliVar&&!s.askida&&s.veliId);}
+function okunmamisDuyurular(){if(!ME) return [];return S.duyurular.filter(d=>!(S.okuyan[d.id]&&S.okuyan[d.id].has(ME.id)));}
+async function duyurulariOkundu(ids){
+  ids=ids.filter(id=>!(S.okuyan[id]&&S.okuyan[id].has(ME.id)));if(!ids.length) return;
+  ids.forEach(id=>{(S.okuyan[id]=S.okuyan[id]||new Set()).add(ME.id);});
+  try{await q(sb.from('duyuru_okumalari').upsert(ids.map(id=>({duyuru_id:id,veli_id:ME.id})),{onConflict:'duyuru_id,veli_id',ignoreDuplicates:true}));}catch(e){console.error(e);}
+}
+function duyuruBolumu(){
+  const al=duyuruAlicilari(),veliler=new Set(al.map(s=>s.veliId));
+  return `<section class="card" id="duyuru-kart"><div class="card-h"><h2>📣 Duyurular</h2><span class="small muted">${veliler.size} veliye gider</span></div>
+   <p class="small muted">Yazdığınız duyuru, hesabı açık bütün velilere bildirim olarak gider ve velinin “Notlar” sayfasında görünür. Kimin okuduğunu buradan görürsünüz.</p>
+   <div class="field"><label for="dy-metin">Yeni duyuru</label><textarea id="dy-metin" data-a="dytaslak" maxlength="1000" rows="4" placeholder="Örn. Yarın matematik dersinde kesirler sınavı var; çalışma kâğıtlarını tekrar edelim.">${esc(ui.dyTaslak||'')}</textarea></div>
+   <div class="actions">${ui.confirmDel==='dygonder'?`<span class="small">Duyuru ${veliler.size} veliye gidecek.</span><button class="btn" data-a="dyvazgec">Vazgeç</button><button class="btn pri" data-a="dygonder">Evet, gönder</button>`:`<button class="btn pri" data-a="dygonder" ${veliler.size?'':'disabled'}>Tüm velilere gönder</button>`}</div>
+   ${S.duyurular.length?`<h3 style="margin-top:16px">Gönderilenler</h3><div class="dliste">${S.duyurular.map(d=>{
+     const ok=S.okuyan[d.id]?S.okuyan[d.id].size:0;
+     return `<div><div class="duyuru">${esc(d.metin)}</div><div class="duyuru-alt"><span class="small muted">${tarihSaat(d.zaman)} · ${ok} / ${veliler.size} veli okudu</span><button class="btn sm ghost" data-a="dysil" data-id="${d.id}">${ui.confirmDel==='dy'+d.id?'Silinsin mi?':'Sil'}</button></div></div>`;}).join('')}</div>`:''}
+  </section>`;
+}
 function vNotlar(){
   const all=threads(),f=ui.noteFilter,list=f==='acik'?all.filter(t=>t.open):all;
-  return `<div class="head"><div><h1>Notlar</h1><p>Serbest sohbet yok: her not bir göreve ya da denemeye bağlı. Veliler yalnızca kendi çocuklarının notlarını görür.</p></div></div>
+  return `<div class="head"><div><h1>Notlar ve duyurular</h1><p>Duyurular bütün velilere gider. Notlar ise bir göreve ya da denemeye bağlıdır; veliler yalnızca kendi çocuklarının notlarını görür.</p></div></div>
+  ${duyuruBolumu()}
   <div class="chips"><button class="chipbtn ${f==='acik'?'on':''}" data-a="nfilter" data-v="acik">Yanıt bekleyen (${all.filter(t=>t.open).length})</button><button class="chipbtn ${f==='tum'?'on':''}" data-a="nfilter" data-v="tum">Tümü (${all.length})</button></div>
   <section class="card">${list.length?`<ul class="list">${list.map(t=>`<li><div><strong>${esc(stu(t.sid).name)}</strong> · <span class="muted">${esc(topic(t.ref))}</span>${t.open?' <span class="pill warn">yanıt bekliyor</span>':''}<div class="small">${t.last.from==='ogretmen'?'Siz: ':'Veli: '}${esc(t.last.text)} <span class="muted">· ${dayLabel(t.last.at)}</span></div></div><button class="btn sm ${t.open?'pri':''}" data-a="thread" data-s="${t.sid}" data-r="${t.ref}">Aç</button></li>`).join('')}</ul>`:'<p class="empty">Bu filtrede not yok.</p>'}</section>
   <section class="card"><h2>Durum bildirimleri</h2>${S.durum.length?`<ul class="list">${[...S.durum].sort((a,b)=>b.at.localeCompare(a.at)).map(d=>`<li><div><strong>${esc(stu(d.sid).name)}</strong> · ${DURUM[d.type]}${d.pause?' <span class="pill neutral">sayaç durdu</span>':''}<div class="small muted">${fmt(d.from)}${d.to!==d.from?' – '+fmt(d.to):''}${d.text?' · “'+esc(d.text)+'”':''}</div></div>${d.seen?'<span class="small muted">görüldü</span>':`<button class="btn sm" data-a="dseen" data-id="${d.id}">Görüldü</button>`}</li>`).join('')}</ul>`:'<p class="empty">Durum bildirimi yok.</p>'}</section>`;
@@ -1301,6 +1329,7 @@ function vPBugun(){
   else if(mi===2) banner=`<div class="banner warn"><strong>2 iş günüdür kayıt yok</strong><span class="small">Bugün kayıt girilmezse hesap yarın askıya alınır. Hastalık ya da izin varsa durum bildirin; o günler sayılmaz.</span><div><button class="btn sm" data-a="durum">Durum bildir</button></div></div>`;
   else if(mi===1) banner=`<div class="banner info small">Dün için kayıt yok. “Dün” sekmesinden ekleyebilirsiniz.</div>`;
   if(!ro&&ME&&!ME.sifre_degisti) banner+=`<div class="banner info"><strong>Şifrenizi değiştirin</strong><span class="small">Öğretmenin verdiği geçici şifre yerine kendi şifrenizi belirleyin. İsterseniz kolay hatırlanır bir kullanıcı adı da seçebilirsiniz.</span><div><button class="btn sm pri" data-a="hesap">Şifremi değiştir</button></div></div>`;
+  {const od=okunmamisDuyurular();if(od.length){const d=od[0];banner+=`<div class="banner info"><strong>📣 Öğretmenden duyuru${od.length>1?' ('+od.length+' yeni)':''}</strong><span class="duyuru" style="background:transparent;padding:4px 0 4px 10px">${esc(d.metin)}</span><span class="small muted">${tarihSaat(d.zaman)}</span><div class="row-btns"><button class="btn sm pri" data-a="dyokudum" data-id="${d.id}">Okudum</button>${od.length>1?'<button class="btn sm" data-a="pgo" data-v="notlar">Tümünü gör</button>':''}</div></div>`;}}
   if(!ro) banner+=pushBanner();
   const open=parentOpenToday(sid).sort((a,b)=>a.due.localeCompare(b.due));
   const marked=assigned(sid).filter(t=>statusOf(t,sid).startsWith('veli_')).sort((a,b)=>markOf(b,sid).at.localeCompare(markOf(a,sid).at));
@@ -1344,7 +1373,9 @@ function vPDosyalar(){
 }
 function vPNotlar(){
   const sid=ui.sid,th=threads(sid),du=S.durum.filter(d=>d.sid===sid);
+  const yeniDy=okunmamisDuyurular().map(d=>d.id);if(yeniDy.length) setTimeout(()=>duyurulariOkundu(yeniDy),1500);
   return `<div><h1>Notlar</h1><p class="muted">Öğretmenle yazışmalar ödev ve deneme kartlarının altında yapılır. Burada hepsini bir arada görürsünüz.</p></div>
+  ${S.duyurular.length?`<section class="card"><h2>📣 Duyurular</h2><div class="dliste">${S.duyurular.slice(0,20).map(d=>`<div><div class="duyuru">${yeniDy.includes(d.id)?'<span class="pill warn">Yeni</span> ':''}${esc(d.metin)}</div><div class="small muted" style="margin-top:4px">${tarihSaat(d.zaman)}</div></div>`).join('')}</div></section>`:''}
   <section class="card"><div class="card-h"><h2>Durum bildir</h2><button class="btn sm pri" data-a="durum" ${suspended(sid)?'disabled':''}>Durum bildir</button></div><p class="small muted">Hastalık, okula gelememe ya da görüşme talebi için. Hastalık ve izin günleri kayıt sayacına dahil edilmez.</p>
    ${du.length?`<ul class="list">${du.map(d=>`<li><span>${DURUM[d.type]} · ${fmt(d.from)}${d.to!==d.from?' – '+fmt(d.to):''}</span><span class="small muted">${d.seen?'öğretmen gördü':'iletildi'}</span></li>`).join('')}</ul>`:''}</section>
   <section class="card"><h2>Konular</h2>${th.length?`<ul class="list">${th.map(t=>`<li><div>${esc(topic(t.ref))}<div class="small muted">${t.last.from==='veli'?'Siz: ':'Öğretmen: '}${esc(t.last.text)} · ${dayLabel(t.last.at)}</div></div><button class="btn sm" data-a="thread" data-s="${sid}" data-r="${t.ref}">Aç</button></li>`).join('')}</ul>`:'<p class="empty">Henüz not yok. Bir görev kartındaki “Öğretmene not” bağlantısıyla yazabilirsiniz.</p>'}</section>`;
@@ -1652,8 +1683,8 @@ document.addEventListener('click',async e=>{
   const a=el.dataset.a;
   if(a==='upclear'){ui.upFiles=null;const i_=document.getElementById('up-file');if(i_)i_.value='';const s_=document.getElementById('up-sel');if(s_)s_.innerHTML='';return;}
   if(a==='bgclose'){if(e.target===el){modalKapatSessiz();render();}return;}
-  if(['upmode','tgmode','exin','exmeta','exsoru','qin','qbook','set','setb','target','eval','vis','msgtaslak'].includes(a)) return;
-  if(!['deltask','delexam','deltpl','delfile','velihesap','reactivate','ogrsil'].includes(a)) ui.confirmDel=null;
+  if(['upmode','tgmode','exin','exmeta','exsoru','qin','qbook','set','setb','target','eval','vis','msgtaslak','dytaslak'].includes(a)) return;
+  if(!['deltask','delexam','deltpl','delfile','velihesap','reactivate','ogrsil','dygonder','dysil'].includes(a)) ui.confirmDel=null;
   const k=el.dataset.k;
   switch(a){
     case 'logout': await sb.auth.signOut();Object.assign(ui,{role:null,sid:null,modal:null,profile:null,draft:null,openTask:null,openExam:null,board:null});S=null;ME=null;G=null;break;
@@ -1770,6 +1801,15 @@ document.addEventListener('click',async e=>{
 
     /* --- notlar --- */
     case 'hesap': ui.modal={type:'hesap'};break;
+    case 'dygonder':{const m=(document.getElementById('dy-metin').value||'').trim();
+      if(!m){toast('Önce duyuru metnini yazın');return;}
+      if(ui.confirmDel!=='dygonder'){ui.dyTaslak=m;ui.confirmDel='dygonder';break;}
+      ui.confirmDel=null;
+      return yaz(()=>q(sb.from('duyurular').insert({grup_id:G.id,metin:m})).then(()=>{ui.dyTaslak='';}),'Duyuru gönderildi');}
+    case 'dysil':{const id=el.dataset.id;if(ui.confirmDel!=='dy'+id){ui.confirmDel='dy'+id;break;}
+      ui.confirmDel=null;return yaz(()=>q(sb.from('duyurular').delete().eq('id',id)),'Duyuru silindi');}
+    case 'dyvazgec': ui.confirmDel=null;break;
+    case 'dyokudum': await duyurulariOkundu([el.dataset.id]);break;
     case 'thread': ekTemizle();ui.modal={type:'thread',sid:el.dataset.s,ref:el.dataset.r};break;
     case 'sesbas': try{await sesBaslat();}catch(err){toast(hataMetni(err));}return;
     case 'sesdur': if(ui.kayit){try{ui.kayit.rec.stop();}catch(_){}}return;
@@ -1876,6 +1916,7 @@ function setLogLocal(sid,date,fn){
 document.addEventListener('input',e=>{
   const el=e.target,a=el.dataset&&el.dataset.a;if(!a)return;
   if(a==='msgtaslak'){ui.msgTaslak=el.value;return;}
+  if(a==='dytaslak'){ui.dyTaslak=el.value;return;}
   if(a==='exin'){
     const dr=ui.draft,sid=el.dataset.s,d=el.dataset.d,kk=el.dataset.k;
     dr.results[sid]=dr.results[sid]||{};dr.results[sid][d]=dr.results[sid][d]||{d:'',y:''};
