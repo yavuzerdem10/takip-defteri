@@ -101,11 +101,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .head p{margin-top:2px;color:var(--muted)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;border-top:3px solid var(--accent)}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .tile b{font-family:var(--f-display);font-size:1.75rem;display:block;line-height:1.15}
 .tile span{font-weight:600;display:block;line-height:1.3}
 .tile small{color:var(--muted)}
-.tile.pen{border-top-color:var(--pencil)}
+.tile.pen{background:color-mix(in srgb,var(--pencil) 9%,var(--paper));border-color:color-mix(in srgb,var(--pencil) 40%,var(--line))}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .card-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -211,7 +211,7 @@ textarea{min-height:80px;resize:vertical}
 .gtepki{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.gtepki input{flex:1 1 200px;min-width:0}
 .gkartlar{display:flex;flex-direction:column;gap:12px}.gyok li{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .gordu-not{background:var(--good-soft);color:var(--good);border-radius:10px;padding:8px 12px;font-size:.92rem}
-.duyuru{border-left:4px solid var(--accent);background:var(--paper);border-radius:10px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
+.duyuru{border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:var(--accent-soft);border-radius:10px;padding:10px 14px;white-space:pre-wrap;word-break:break-word}
 .duyuru-alt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .dliste{display:flex;flex-direction:column;gap:12px}
 .pfoot{text-align:center;margin-top:4px}.pfoot button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;cursor:pointer;padding:6px}
@@ -221,8 +221,8 @@ textarea{min-height:80px;resize:vertical}
 .bnav button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 .bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bnav .badge{position:absolute;top:4px;right:calc(50% - 26px)}
-.ptask{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);border-left:4px solid var(--pencil)}
-.ptask.crit{border-left-color:var(--crit)} .ptask.warn{border-left-color:var(--warn)} .ptask.good{border-left-color:var(--good)}
+.ptask{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.ptask.crit{border-color:color-mix(in srgb,var(--crit) 45%,var(--line));background:color-mix(in srgb,var(--crit) 4%,var(--paper))} .ptask.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 4%,var(--paper))} .ptask.good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .ptask-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .card.streak{flex-direction:row}
 .streak{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -256,10 +256,10 @@ details summary{cursor:pointer;font-weight:700}
 
 /* v2 ekleri */
 .flags{display:flex;flex-direction:column;gap:8px}
-.flag{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--crit-soft);border-left:4px solid var(--crit)}
-.flag.warn{background:var(--warn-soft);border-left-color:var(--warn)}
+.flag{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:8px;background:var(--crit-soft);border:1px solid color-mix(in srgb,var(--crit) 30%,transparent)}
+.flag.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
 .flag .who{font-weight:700}
-.card.alert{border-top:3px solid var(--crit)}
+.card.alert{border-color:color-mix(in srgb,var(--crit) 35%,var(--line))}
 .pushkart h3{margin:0 0 4px}.pushkart{margin-bottom:12px}.notifs+.pushkart{margin-top:12px}
 .modal:has(.karneler){max-width:760px}
 .karne{border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--paper)}
@@ -291,7 +291,9 @@ details summary{cursor:pointer;font-weight:700}
 #pm-secim .chipbtn.on{background:var(--ink,#1d2a3a);color:#fff;border-color:var(--ink,#1d2a3a)}
 .tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tri button{border:1.5px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 4px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.84rem;line-height:1.2}
-.tri b{font-size:1.25rem;line-height:1}
+.tri b{font-size:1.25rem;line-height:1;display:flex}.tri b .ic{width:1.35rem;height:1.35rem}
+.ic{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.btn .ic{margin-right:4px}
+.qmore{border-top:1px solid var(--line);padding-top:10px}.qmore>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0;list-style:none;display:flex;align-items:center;gap:6px;min-height:44px}.qmore>summary::-webkit-details-marker{display:none}.qmore>summary::before{content:'+';display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent-soft)}.qmore[open]>summary::before{content:'−'}.qmore .qrow:first-of-type{border-top:1px solid var(--line);padding-top:10px}
 .tri .ok{border-color:var(--good);color:var(--good)} .tri .ok:hover{background:var(--good-soft)}
 .tri .half{border-color:var(--warn);color:var(--warn)} .tri .half:hover{background:var(--warn-soft)}
 .tri .no{border-color:var(--crit);color:var(--crit)} .tri .no:hover{background:var(--crit-soft)}
@@ -340,7 +342,7 @@ details summary{cursor:pointer;font-weight:700}
 .orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .otri{display:flex;gap:4px}
 .otri button{border:1.5px solid var(--line);background:var(--paper);border-radius:9px;padding:5px 7px;cursor:pointer;font-weight:700;font-size:.74rem;display:flex;flex-direction:column;align-items:center;min-width:54px;line-height:1.15;color:var(--muted)}
-.otri button b{font-size:1rem}
+.otri button b{font-size:1rem;display:flex}
 .otri .tam.on{background:var(--good);border-color:var(--good);color:#fff}
 .otri .eksik.on{background:var(--warn);border-color:var(--warn);color:#fff}
 .otri .yok.on{background:var(--crit);border-color:var(--crit);color:#fff}
@@ -384,8 +386,9 @@ const AYLAR_U=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağus
 const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const GUN_U=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const QS=[0,10,20,30,40],QP=[0,10,20,30,50];
+const ANA_DERS=['Matematik','Türkçe','Paragraf','Fen Bilimleri'];
 const OKUL_DERS=['Türkçe','Matematik','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Din Kültürü'];
-const ODV={tam:['✓','Tamam','good'],eksik:['½','Eksik','warn'],yok:['✕','Yapmadı','crit'],yoktu:['–','Ödev yoktu','muted']};
+const ODV={tam:['check','Tamam','good'],eksik:['half','Eksik','warn'],yok:['x','Yapmadı','crit'],yoktu:['dash','Ödev yoktu','muted']};
 const DOSYA_TUR={deneme:'Deneme sonucu',test:'Test',fasikul:'Fasikül',diger:'Diğer'};
 
 /* ---------- yardımcılar ---------- */
@@ -551,7 +554,7 @@ async function kayitKaydet(sid,date){
     if(ders.length) del=del.not('ders','in','('+ders.map(d=>'"'+d.replace(/"/g,'')+'"').join(',')+')');
     await q(del);
     if(ders.length) await q(sb.from('okul_odevleri').upsert(ders.map(d=>({ogrenci_id:sid,tarih:date,ders:d,durum:l.odev[d]})),{onConflict:'ogrenci_id,tarih,ders'}));
-    const el=document.getElementById('kayit-durum');if(el){el.textContent='✓ Kaydedildi';el.className='saved';}
+    const el=document.getElementById('kayit-durum');if(el){el.innerHTML=icn('check')+' Kaydedildi';el.className='saved';}
   }catch(e){console.error(e);toast('Kaydedilemedi: '+hataMetni(e));await yukle();render();}
 }
 async function panoYukle(){
@@ -893,7 +896,7 @@ function devSections(sid,teacher){
     return `<tr><td>${fmt(w)}${w===ws?' <span class="pill neutral">bu hafta</span>':''}</td>${SORU_DERSLER.map(d=>`<td class="n">${ls.soru[d]||0}</td>`).join('')}<td class="n"><strong>${ls.soruT}</strong></td><td class="n">${ls.sayfa}</td><td class="n">${ls.days}/${diffDays(to,w)+1}</td></tr>`;}).join('');
   const isNew=last&&diffDays(TODAY,last.date)<=7;
   const os=odevSum(sid,addDays(TODAY,-13),TODAY);
-  const odevTbl=os.top?`<div class="tw"><table><thead><tr><th>Ders</th><th class="n">Ödev</th><th class="n">✓ Tamam</th><th class="n">½ Eksik</th><th class="n">✕ Yapmadı</th><th class="n">Tamamlama</th></tr></thead><tbody>${okulDersleri().filter(d=>os.ders[d]).map(d=>{const x=os.ders[d];return `<tr><td>${esc(d)}</td><td class="n">${x.top}</td><td class="n">${x.tam}</td><td class="n">${x.eksik}</td><td class="n ${x.yok?'down':''}">${x.yok}</td><td class="n"><strong>${pct(x.tam/x.top)}</strong></td></tr>`;}).join('')}</tbody><tfoot><tr><td>Toplam</td><td class="n">${os.top}</td><td class="n">${os.tam}</td><td class="n">${os.eksik}</td><td class="n">${os.yok}</td><td class="n">${pct(os.pct)}</td></tr></tfoot></table></div>`:'<p class="empty">Son iki haftada okul ödevi bildirilmedi.</p>';
+  const odevTbl=os.top?`<div class="tw"><table><thead><tr><th>Ders</th><th class="n">Ödev</th><th class="n">Tamam</th><th class="n">Eksik</th><th class="n">Yapmadı</th><th class="n">Tamamlama</th></tr></thead><tbody>${okulDersleri().filter(d=>os.ders[d]).map(d=>{const x=os.ders[d];return `<tr><td>${esc(d)}</td><td class="n">${x.top}</td><td class="n">${x.tam}</td><td class="n">${x.eksik}</td><td class="n ${x.yok?'down':''}">${x.yok}</td><td class="n"><strong>${pct(x.tam/x.top)}</strong></td></tr>`;}).join('')}</tbody><tfoot><tr><td>Toplam</td><td class="n">${os.top}</td><td class="n">${os.tam}</td><td class="n">${os.eksik}</td><td class="n">${os.yok}</td><td class="n">${pct(os.pct)}</td></tr></tfoot></table></div>`:'<p class="empty">Son iki haftada okul ödevi bildirilmedi.</p>';
   const exFiles=last?filesFor('exam:'+last.id,sid):[];
   return `
   <section class="card"><div class="card-h"><h2>Haftalık karne</h2><button class="btn sm pri" data-a="karne" data-s="${sid}">Karneyi aç</button></div><p class="small muted">Haftanın görev, soru, okuma, ödev ve deneme özeti. Yazdırılabilir ya da PDF olarak kaydedilebilir.</p></section>
@@ -947,7 +950,7 @@ function markDetay(t,sid,m){
   let bag='';
   if(t.type==='kitap'||t.ders==='Okuma') bag=ls.sayfa?`Günlük kayıtta bu sürede ${ls.sayfa} sayfa okuma${ls.kitaplar.size?' · '+[...ls.kitaplar].map(esc).join(', '):''}`:'Günlük kayıtta bu sürede okuma girilmemiş';
   else if(SORU_DERSLER.includes(t.ders)) bag=ls.soru[t.ders]?`Günlük kayıtta bu sürede ${esc(t.ders)}: ${ls.soru[t.ders]} soru`:`Günlük kayıtta bu sürede ${esc(t.ders)} sorusu girilmemiş`;
-  if(bag) bits.push(`<div class="small muted">📒 ${bag} (${fmt(t.given)}–${fmt(son)})</div>`);
+  if(bag) bits.push(`<div class="small muted">${icn('book')} ${bag} (${fmt(t.given)}–${fmt(son)})</div>`);
   const fs=filesFor('task:'+t.id,sid);
   if(!m.yapilan&&m.yapilan!==0&&!m.secim&&!m.vnote) bits.unshift('<div class="small muted">Veli ayrıntı yazmadı.</div>');
   return `<div class="mdetay">${bits.join('')}${t.desc?`<details class="small"><summary>Görev yönergesi</summary>${esc(t.desc)}</details>`:''}${fs.length?fileChips(fs):''}</div>`;
@@ -969,7 +972,7 @@ function vPano(){
   const lf=sts.map(s=>[s,longFlags(s.id)]).filter(x=>x[1].length);
   const up=S.tasks.filter(t=>t.due>=TODAY).sort((a,b)=>a.due.localeCompare(b.due));
   const en=enler('hafta');
-  return `<div class="head"><div><h1>Pano</h1><p>${fmtLong(TODAY)} · ${sts.length} öğrenci</p></div><div class="row-btns"><button class="btn" data-a="go" data-v="notlar">📣 Duyuru yaz</button><button class="btn" data-a="go" data-v="gorevler">Şablondan gönder</button><button class="btn pri" data-a="newtask">+ Yeni görev</button></div></div>
+  return `<div class="head"><div><h1>Pano</h1><p>${fmtLong(TODAY)} · ${sts.length} öğrenci</p></div><div class="row-btns"><button class="btn" data-a="go" data-v="notlar">${icn('mega')}Duyuru yaz</button><button class="btn" data-a="go" data-v="gorevler">Şablondan gönder</button><button class="btn pri" data-a="newtask">+ Yeni görev</button></div></div>
   <section class="card alert"><div class="card-h"><h2>İlgilenilmesi gerekenler</h2><span class="small muted">${fl.length?fl.length+' konu · kırmızılar önce':''}</span></div>
    ${fl.length?flagsHtml(fl):'<p class="empty">Bugün ilgilenilmesi gereken bir konu yok.</p>'}</section>
   <div class="tiles">
@@ -1040,8 +1043,8 @@ function gunlukKart(s,date){
   if(isr.length) ic+=satir('Görevler',isr.map(({t,m})=>`${esc(t.title)} ${pill(m.status)}${m.secim?` <span class="small muted">${SECIM[m.secim]}</span>`:''}`).join('<br>'));
   if(nts.length) ic+=satir('Veli notu',nts.map(n=>`<button class="link" data-a="thread" data-s="${s.id}" data-r="${n.ref}">${esc(n.text)}</button>`).join('<br>'));
   const id=s.id+'|'+date;
-  const alt=l.gordu?`<div class="gordu-not">✓ Gördünüz · ${saat(l.gordu)}${l.tepki?` · “${esc(l.tepki)}”`:''}</div>`:
-    `<div class="gtepki"><input id="tp-${s.id}" type="text" maxlength="200" placeholder="İsterseniz kısa bir not (veliye gider)"><button class="btn pri" data-a="gordum" data-s="${s.id}">Gördüm ✓</button></div>
+  const alt=l.gordu?`<div class="gordu-not">${icn('check')} Gördünüz · ${saat(l.gordu)}${l.tepki?` · “${esc(l.tepki)}”`:''}</div>`:
+    `<div class="gtepki"><input id="tp-${s.id}" type="text" maxlength="200" placeholder="İsterseniz kısa bir not (veliye gider)"><button class="btn pri" data-a="gordum" data-s="${s.id}">${icn('check')}Gördüm</button></div>
      <div class="chips">${TEPKI.map((t,i)=>`<button class="chipbtn" data-a="tepki" data-s="${s.id}" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
   return `<article class="gkart ${l.gordu?'gordu':'yeni'}" id="gk-${s.id}"><div class="gkart-h"><div><button class="link who" data-a="student" data-s="${s.id}"><strong>${esc(s.name)}</strong></button><div class="small muted">Veli: ${esc(s.parent||'—')} · ${l.zaman?saat(l.zaman)+'’de kaydetti':'kaydetti'}</div></div>${l.gordu?'<span class="pill good">Görüldü</span>':'<span class="pill warn">Yeni</span>'}</div>${ic}${alt}</article>`;
 }
@@ -1067,7 +1070,7 @@ function vGunluk(){
   </div>
   ${date===TODAY&&gunlukBekleyen(addDays(TODAY,-1)).length?`<div class="banner info"><span>Dünden bakılmayı bekleyen ${gunlukBekleyen(addDays(TODAY,-1)).length} kayıt var.</span><div><button class="btn sm" data-a="gungun" data-v="-1">Dünü aç</button></div></div>`:''}
   <section class="card ${girmeyen.length?'alert':''}"><div class="card-h"><h2>Kayıt girmeyenler (${girmeyen.length})</h2></div>
-   ${girmeyen.length?`<ul class="list gyok">${girmeyen.map(s=>`<li><button class="link" data-a="student" data-s="${s.id}">${esc(s.name)}</button>${neden(s)}</li>`).join('')}</ul>`:'<p class="empty">Herkes kaydını girmiş 🎉</p>'}
+   ${girmeyen.length?`<ul class="list gyok">${girmeyen.map(s=>`<li><button class="link" data-a="student" data-s="${s.id}">${esc(s.name)}</button>${neden(s)}</li>`).join('')}</ul>`:`<p class="empty">${icn('check')} Herkes kaydını girmiş.</p>`}
    ${date===TODAY&&girmeyen.length?`<p class="small muted">Kayıt girmeyen velilere ${esc(S.settings.hatirlatma)}’da otomatik hatırlatma gider.</p>`:''}</section>
   <section class="card"><div class="card-h"><h2>Bakılmayı bekleyen (${yeni.length})</h2>${yeni.length>1?`<button class="btn sm" data-a="gordumhepsi">Hepsini gördüm</button>`:''}</div>
    ${yeni.length?`<div class="gkartlar">${yeni.sort((a,b)=>(getLog(a.id,date).zaman||'').localeCompare(getLog(b.id,date).zaman||'')).map(s=>gunlukKart(s,date)).join('')}</div>`:'<p class="empty">Yeni kayıt yok.</p>'}</section>
@@ -1106,7 +1109,7 @@ async function duyurulariOkundu(ids){
 }
 function duyuruBolumu(){
   const al=duyuruAlicilari(),veliler=new Set(al.map(s=>s.veliId));
-  return `<section class="card" id="duyuru-kart"><div class="card-h"><h2>📣 Duyurular</h2><span class="small muted">${veliler.size} veliye gider</span></div>
+  return `<section class="card" id="duyuru-kart"><div class="card-h"><h2>Duyurular</h2><span class="small muted">${veliler.size} veliye gider</span></div>
    <p class="small muted">Yazdığınız duyuru, hesabı açık bütün velilere bildirim olarak gider ve velinin “Notlar” sayfasında görünür. Kimin okuduğunu buradan görürsünüz.</p>
    <div class="field"><label for="dy-metin">Yeni duyuru</label><textarea id="dy-metin" data-a="dytaslak" maxlength="1000" rows="4" placeholder="Örn. Yarın matematik dersinde kesirler sınavı var; çalışma kâğıtlarını tekrar edelim.">${esc(ui.dyTaslak||'')}</textarea></div>
    <div class="actions">${ui.confirmDel==='dygonder'?`<span class="small">Duyuru ${veliler.size} veliye gidecek.</span><button class="btn" data-a="dyvazgec">Vazgeç</button><button class="btn pri" data-a="dygonder">Evet, gönder</button>`:`<button class="btn pri" data-a="dygonder" ${veliler.size?'':'disabled'}>Tüm velilere gönder</button>`}</div>
@@ -1216,7 +1219,7 @@ function vProfile(sid){
 }
 function secilenHtml(){
   const fs=ui.upFiles||[];if(!fs.length) return '';
-  return `<div class="upsel"><span>✓ Seçilen: <strong>${fs.map(f=>esc(f.name)+' ('+mb(f.size)+')').join(', ')}</strong></span><button type="button" class="btn sm ghost" data-a="upclear">Kaldır</button></div>`;
+  return `<div class="upsel"><span>${icn('check')} Seçilen: <strong>${fs.map(f=>esc(f.name)+' ('+mb(f.size)+')').join(', ')}</strong></span><button type="button" class="btn sm ghost" data-a="upclear">Kaldır</button></div>`;
 }
 function vDosyalar(){
   const tasks=[...S.tasks].sort((a,b)=>b.given.localeCompare(a.given)).slice(0,15),exams=examsSorted().reverse();
@@ -1276,6 +1279,10 @@ function vAyarlar(){
 }
 
 /* ---------- veli ---------- */
+const IC_P={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',half:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',dash:'<path d="M6 12h12"/>',
+  mega:'<path d="M4 10v4h3l8 4.5V5.5L7 10z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',camera:'<path d="M4 8h3.2l1.8-2.5h6l1.8 2.5H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',book:'<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19v3H7.5"/>'};
+const icn=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC_P[n]}</svg>`;
 const ICON={
   bugun:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>',
   gelisim:'<svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>',
@@ -1297,7 +1304,7 @@ function ptask(t,sid,ro){
   const label=ST_V[st]||ST[st][0];
   const due=t.due<TODAY?'Son gün geçti ('+fmt(t.due)+')':t.due===TODAY?'Bugün son gün':'Son gün '+fmtG(t.due)+' · '+diffDays(t.due,TODAY)+' gün kaldı';
   let act='';
-  if(!ro&&isOpen(st)) act=`<div class="tri"><button class="ok" data-a="pm" data-k="${key}" data-st="veli_tam"><b>✓</b>Tamamlandı</button><button class="half" data-a="pm" data-k="${key}" data-st="veli_eksik"><b>½</b>Eksik yapıldı</button><button class="no" data-a="pm" data-k="${key}" data-st="veli_yok"><b>✕</b>Yapılmadı</button></div>`;
+  if(!ro&&isOpen(st)) act=`<div class="tri"><button class="ok" data-a="pm" data-k="${key}" data-st="veli_tam"><b>${icn('check')}</b>Tamamlandı</button><button class="half" data-a="pm" data-k="${key}" data-st="veli_eksik"><b>${icn('half')}</b>Eksik yapıldı</button><button class="no" data-a="pm" data-k="${key}" data-st="veli_yok"><b>${icn('x')}</b>Yapılmadı</button></div>`;
   else if(!ro&&st.startsWith('veli_')&&m.at>=addDays(TODAY,-1)) act=`<div><button class="btn sm ghost" data-a="punmark" data-k="${key}">İşareti değiştir</button></div>`;
   return `<div class="ptask ${cls}"><div class="ptask-top"><div><div class="type">${TUR[t.type]} · ${esc(t.ders)}</div><strong>${esc(t.title)}</strong></div><span class="pill ${ST[st][1]}">${label}</span></div>
    ${t.desc?`<p class="small">${esc(t.desc)}</p>`:''}${(()=>{const fs=filesFor('task:'+t.id,sid);return fs.length?fileChips(fs):'';})()}<p class="small muted">${due} · ${noteBtn(sid,'task:'+t.id,'Öğretmene not')}</p>
@@ -1306,19 +1313,22 @@ function ptask(t,sid,ro){
 function logCard(sid,ro){
   const date=ui.logDate,l=getLog(sid,date),y=addDays(TODAY,-1);
   const chipRow=(id,label,val,vals)=>`<div class="qrow"><div class="qrow-h"><span>${label}</span><span class="small muted">${l&&!l.calismadik?val+(id==='sayfa'?' sayfa':' soru'):''}</span></div>
-    <div class="qchips">${vals.map(n=>`<button class="${l&&!l.calismadik&&val===n?'on':''}" data-a="q" data-d="${esc(id)}" data-n="${n}" ${ro?'disabled':''}>${n}</button>`).join('')}<input type="number" min="0" inputmode="numeric" placeholder="Diğer" value="${l&&!vals.includes(val)&&val?val:''}" data-a="qin" data-d="${esc(id)}" aria-label="${label} sayısı" ${ro?'disabled':''}></div></div>`;
+    <div class="qchips">${vals.map(n=>`<button class="${l&&!l.calismadik&&val===n?'on':''}" data-a="q" data-d="${esc(id)}" data-n="${n}" ${ro?'disabled':''}>${n}</button>`).join('')}<input type="number" min="0" inputmode="numeric" placeholder="Diğer" value="${l&&!vals.includes(val)&&val?val:''}" data-a="qin" data-d="${esc(id)}" aria-label="${esc(label.replace(/<[^>]*>/g,'').replace('↳ ',''))} sayısı" ${ro?'disabled':''}></div></div>`;
   const tot=l?Object.values(l.soru||{}).reduce((a,b)=>a+b,0):0;
   const od=(l&&l.odev)||{};
   const odevHtml=`<div class="sec"><h3>Okul ödevleri</h3><p class="small muted">Her ders için bir seçenek işaretleyin: ödev verildiyse Tamam / Eksik / Yapmadı, verilmediyse “Ödev yoktu”. Yanlış seçimi düzeltmek için aynı düğmeye yeniden dokunun.</p>
-   ${okulDersleri().map(d=>`<div class="orow"><span>${esc(d)}</span><div class="otri" role="group" aria-label="${esc(d)} ödevi">${['tam','eksik','yok','yoktu'].map(v=>`<button class="${v} ${od[d]===v?'on':''}" data-a="odv" data-d="${esc(d)}" data-v="${v}" aria-pressed="${od[d]===v}" ${ro?'disabled':''}><b>${ODV[v][0]}</b>${ODV[v][1]}</button>`).join('')}</div></div>`).join('')}
-   <div class="row-btns"><button class="btn sm ${l&&l.odevYok?'pri':''}" data-a="odvyok" ${ro?'disabled':''}>${l&&l.odevYok?'✓ ':''}${date===TODAY?'Bugün':'O gün'} hiçbir dersten ödev yoktu</button></div></div>`;
+   ${okulDersleri().map(d=>`<div class="orow"><span>${esc(d)}</span><div class="otri" role="group" aria-label="${esc(d)} ödevi">${['tam','eksik','yok','yoktu'].map(v=>`<button class="${v} ${od[d]===v?'on':''}" data-a="odv" data-d="${esc(d)}" data-v="${v}" aria-pressed="${od[d]===v}" ${ro?'disabled':''}><b>${icn(ODV[v][0])}</b>${ODV[v][1]}</button>`).join('')}</div></div>`).join('')}
+   <div class="row-btns"><button class="btn sm ${l&&l.odevYok?'pri':''}" data-a="odvyok" ${ro?'disabled':''}>${l&&l.odevYok?icn('check')+' ':''}${date===TODAY?'Bugün':'O gün'} hiçbir dersten ödev yoktu</button></div></div>`;
   return `<section class="card"><div class="card-h"><h2>Günlük kayıt</h2><div class="daytabs">${[TODAY,y].map(d=>`<button class="chipbtn ${d===date?'on':''}" data-a="logdate" data-v="${d}">${d===TODAY?'Bugün':'Dün'}</button>`).join('')}</div></div>
    <p class="small muted">${fmtLong(date)} · Her dokunuş kendiliğinden kaydedilir.</p>
-   ${l?(l.calismadik?'<div class="banner info small">Bu gün için “çalışmadık” kaydı girildi. Sayılara dokunursanız kayıt güncellenir.</div>':`<span class="saved" id="kayit-durum">✓ Kaydedildi · toplam ${tot} soru${l.sayfa?', '+l.sayfa+' sayfa':''}</span>`):'<span class="small muted">Bu gün için henüz kayıt yok.</span>'}
-   ${l&&l.gordu?`<div class="gordu-not">✓ Öğretmen bu kaydı gördü · ${saat(l.gordu)}${l.tepki?`<br><strong>“${esc(l.tepki)}”</strong>`:''}</div>`:''}
+   ${l?(l.calismadik?'<div class="banner info small">Bu gün için “çalışmadık” kaydı girildi. Sayılara dokunursanız kayıt güncellenir.</div>':`<span class="saved" id="kayit-durum">${icn('check')} Kaydedildi · toplam ${tot} soru${l.sayfa?', '+l.sayfa+' sayfa':''}</span>`):'<span class="small muted">Bu gün için henüz kayıt yok.</span>'}
+   ${l&&l.gordu?`<div class="gordu-not">${icn('check')} Öğretmen bu kaydı gördü · ${saat(l.gordu)}${l.tepki?`<br><strong>“${esc(l.tepki)}”</strong>`:''}</div>`:''}
    ${odevHtml}
    <div class="sec"><h3>Soru çözümü</h3><p class="small muted">Her ders için kaç soru çözüldüğüne dokunun; doğru–yanlış gerekmez.</p></div>
-   ${SORU_DERSLER.map(d=>chipRow(d,d==='Paragraf'?'↳ Paragraf sorusu <small class="muted">(Türkçe dışında)</small>':d,l?(l.soru[d]||0):0,QS)).join('')}
+   ${(()=>{const row=d=>chipRow(d,d==='Paragraf'?'↳ Paragraf sorusu <small class="muted">(Türkçe dışında)</small>':d,l?(l.soru[d]||0):0,QS);
+     const son=S.logs.filter(x=>x.sid===sid&&x.date!==date&&x.date>=addDays(TODAY,-14));
+     const acik=SORU_DERSLER.filter(d=>ANA_DERS.includes(d)||son.some(x=>(x.soru[d]||0)>0)),diger=SORU_DERSLER.filter(d=>!acik.includes(d));
+     return acik.map(row).join('')+(diger.length?`<details class="qmore" ${ui.qmore?'open':''}><summary>Diğer dersler: ${diger.map(d=>KISA[d]||d).join(', ')}</summary>${diger.map(row).join('')}</details>`:'');})()}
    ${chipRow('sayfa','Kitap okuma (sayfa)',l?(l.sayfa||0):0,QP)}
    <div class="field"><label for="lg-book">Okunan kitap</label><input id="lg-book" type="text" value="${esc(l&&l.kitap?l.kitap:lastBook(sid))}" data-a="qbook" placeholder="Kitabın adı" ${ro?'disabled':''}></div>
    ${ro?'':`<div class="row-btns"><button class="btn" data-a="likeprev">Önceki günün aynısı</button><button class="btn" data-a="nostudy">Bugün çalışmadık</button></div>`}
@@ -1337,7 +1347,7 @@ function vPBugun(){
   else if(mi===2) banner=`<div class="banner warn"><strong>2 iş günüdür kayıt yok</strong><span class="small">Bugün kayıt girilmezse hesap yarın askıya alınır. Hastalık ya da izin varsa durum bildirin; o günler sayılmaz.</span><div><button class="btn sm" data-a="durum">Durum bildir</button></div></div>`;
   else if(mi===1) banner=`<div class="banner info small">Dün için kayıt yok. “Dün” sekmesinden ekleyebilirsiniz.</div>`;
   if(!ro&&ME&&!ME.sifre_degisti) banner+=`<div class="banner info"><strong>Şifrenizi değiştirin</strong><span class="small">Öğretmenin verdiği geçici şifre yerine kendi şifrenizi belirleyin. İsterseniz kolay hatırlanır bir kullanıcı adı da seçebilirsiniz.</span><div><button class="btn sm pri" data-a="hesap">Şifremi değiştir</button></div></div>`;
-  {const od=okunmamisDuyurular();if(od.length){const d=od[0];banner+=`<div class="banner info"><strong>📣 Öğretmenden duyuru${od.length>1?' ('+od.length+' yeni)':''}</strong><span class="duyuru" style="background:transparent;padding:4px 0 4px 10px">${esc(d.metin)}</span><span class="small muted">${tarihSaat(d.zaman)}</span><div class="row-btns"><button class="btn sm pri" data-a="dyokudum" data-id="${d.id}">Okudum</button>${od.length>1?'<button class="btn sm" data-a="pgo" data-v="notlar">Tümünü gör</button>':''}</div></div>`;}}
+  {const od=okunmamisDuyurular();if(od.length){const d=od[0];banner+=`<div class="banner info"><strong>${icn('mega')} Öğretmenden duyuru${od.length>1?' ('+od.length+' yeni)':''}</strong><span class="duyuru" style="background:transparent;padding:4px 0 4px 10px">${esc(d.metin)}</span><span class="small muted">${tarihSaat(d.zaman)}</span><div class="row-btns"><button class="btn sm pri" data-a="dyokudum" data-id="${d.id}">Okudum</button>${od.length>1?'<button class="btn sm" data-a="pgo" data-v="notlar">Tümünü gör</button>':''}</div></div>`;}}
   if(!ro) banner+=pushBanner();
   const open=parentOpenToday(sid).sort((a,b)=>a.due.localeCompare(b.due));
   const marked=assigned(sid).filter(t=>statusOf(t,sid).startsWith('veli_')).sort((a,b)=>markOf(b,sid).at.localeCompare(markOf(a,sid).at));
@@ -1459,7 +1469,7 @@ function vPNotlar(){
   const sid=ui.sid,th=threads(sid),du=S.durum.filter(d=>d.sid===sid);
   const yeniDy=okunmamisDuyurular().map(d=>d.id);if(yeniDy.length) setTimeout(()=>duyurulariOkundu(yeniDy),1500);
   return `<div><h1>Notlar</h1><p class="muted">Öğretmenle yazışmalar ödev ve deneme kartlarının altında yapılır. Burada hepsini bir arada görürsünüz.</p></div>
-  ${S.duyurular.length?`<section class="card"><h2>📣 Duyurular</h2><div class="dliste">${S.duyurular.slice(0,20).map(d=>`<div><div class="duyuru">${yeniDy.includes(d.id)?'<span class="pill warn">Yeni</span> ':''}${esc(d.metin)}</div><div class="small muted" style="margin-top:4px">${tarihSaat(d.zaman)}</div></div>`).join('')}</div></section>`:''}
+  ${S.duyurular.length?`<section class="card"><h2>Duyurular</h2><div class="dliste">${S.duyurular.slice(0,20).map(d=>`<div><div class="duyuru">${yeniDy.includes(d.id)?'<span class="pill warn">Yeni</span> ':''}${esc(d.metin)}</div><div class="small muted" style="margin-top:4px">${tarihSaat(d.zaman)}</div></div>`).join('')}</div></section>`:''}
   <section class="card"><div class="card-h"><h2>Durum bildir</h2><button class="btn sm pri" data-a="durum" ${suspended(sid)?'disabled':''}>Durum bildir</button></div><p class="small muted">Hastalık, okula gelememe ya da görüşme talebi için. Hastalık ve izin günleri kayıt sayacına dahil edilmez.</p>
    ${du.length?`<ul class="list">${du.map(d=>`<li><span>${DURUM[d.type]} · ${fmt(d.from)}${d.to!==d.from?' – '+fmt(d.to):''}</span><span class="small muted">${d.seen?'öğretmen gördü':'iletildi'}</span></li>`).join('')}</ul>`:''}</section>
   <section class="card"><h2>Konular</h2>${th.length?`<ul class="list">${th.map(t=>`<li><div>${esc(topic(t.ref))}<div class="small muted">${t.last.from==='veli'?'Siz: ':'Öğretmen: '}${esc(t.last.text)} · ${dayLabel(t.last.at)}</div></div><button class="btn sm" data-a="thread" data-s="${sid}" data-r="${t.ref}">Aç</button></li>`).join('')}</ul>`:'<p class="empty">Henüz not yok. Bir görev kartındaki “Öğretmene not” bağlantısıyla yazabilirsiniz.</p>'}</section>`;
@@ -1489,7 +1499,7 @@ function readTargets(){
   return mode==='sel'?sel:'all';
 }
 /* ---------- not ekleri: fotoğraf ve sesli not ---------- */
-const EK_AD={foto:'📷 Fotoğraf',ses:'🎤 Sesli not'};
+const EK_AD={foto:'Fotoğraf',ses:'Sesli not'};
 const EK_URL={};               /* yol -> {url, bitis} : imzalı bağlantı önbelleği */
 const SES_SINIR=120;
 function sureYaz(n){n=Math.max(0,Math.round(n||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
@@ -1586,7 +1596,7 @@ function vModal(){
     <div class="actions noprint"><button class="btn" data-a="closemodal">Kapat</button><button class="btn pri" data-a="karneyazdir">Yazdır / PDF kaydet</button></div>`;
   }else if(m.type==='pmark'){
     const [tid]=m.key.split('|'),t=S.tasks.find(x=>x.id===tid),st=m.st,yok=st==='veli_yok';
-    const bas={veli_tam:'✓ Tamamlandı',veli_eksik:'½ Eksik yapıldı',veli_yok:'✕ Yapılmadı'}[st];
+    const bas={veli_tam:'Tamamlandı',veli_eksik:'Eksik yapıldı',veli_yok:'Yapılmadı'}[st];
     const sec=yok?SECIM_YAPMADI:SECIM_YAPTI;
     inner=`<h2>${bas}</h2><p class="muted">${esc(t.title)}${t.hedef?` · hedef ${t.hedef} ${BIRIM[t.birim]}`:''}</p>
     ${!yok&&t.hedef?`<div class="field"><label for="pm-yap">Kaç ${BIRIM[t.birim]} yaptı?</label><div class="hedefrow"><input id="pm-yap" type="number" min="0" max="10000" inputmode="numeric" value="${st==='veli_tam'?t.hedef:''}" placeholder="Örn. ${Math.max(1,Math.round(t.hedef/2))}"><span class="muted">/ ${t.hedef} ${BIRIM[t.birim]}</span></div></div>`:''}
@@ -1604,7 +1614,7 @@ function vModal(){
     inner=`<div class="card-h"><div><div class="type">${esc(stu(m.sid).name)}</div><h2>${esc(topic(m.ref))}</h2></div><button class="btn sm ghost" data-a="closemodal">Kapat</button></div>
     <div class="msgs">${ms.length?ms.map(n=>`<div class="msg ${n.from===me?'me':''}"><small>${n.from==='ogretmen'?'Öğretmen':'Veli'} · ${dayLabel(n.at)}</small>${esc(n.metin)}${n.ek?ekHtml(n):''}</div>`).join(''):'<p class="empty">Bu konuda henüz not yok.</p>'}</div>
     ${ui.role==='v'&&suspended(m.sid)?'<p class="small muted">Hesap askıdayken not gönderilemez.</p>':`<div class="field"><label for="msg-in">${me==='ogretmen'?'Veliye yanıt':'Öğretmene not'}</label><textarea id="msg-in" data-a="msgtaslak" placeholder="Kısa ve bu konuyla ilgili…">${esc(ui.msgTaslak||'')}</textarea></div>
-    <div class="ekbar"><label class="btn sm">📷 Fotoğraf<input type="file" id="ek-foto" accept="image/*" hidden></label><button class="btn sm" data-a="sesbas" ${ui.kayit?'disabled':''}>🎤 Sesli not</button><span class="small muted">${me==='veli'?'Takıldığı sorunun fotoğrafını ekleyebilirsiniz.':'Sesli açıklama en fazla 2 dakika.'}</span></div>
+    <div class="ekbar"><label class="btn sm">${icn('camera')}Fotoğraf<input type="file" id="ek-foto" accept="image/*" hidden></label><button class="btn sm" data-a="sesbas" ${ui.kayit?'disabled':''}>${icn('mic')}Sesli not</button><span class="small muted">${me==='veli'?'Takıldığı sorunun fotoğrafını ekleyebilirsiniz.':'Sesli açıklama en fazla 2 dakika.'}</span></div>
     <div id="ek-onizle">${ekOnizleHtml()}</div>
     <div class="actions">${me==='ogretmen'&&last&&last.from==='veli'&&!last.seen?'<button class="btn" data-a="noreply">Yanıt gerekmiyor</button>':''}<button class="btn pri" data-a="sendnote">Gönder</button></div>`}`;
   }else if(m.type==='durum'){
@@ -1761,6 +1771,7 @@ document.addEventListener('submit',e=>{
 
 /* ---------- olaylar ---------- */
 const evTimers={};
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('qmore'))ui.qmore=t.open;},true);
 document.addEventListener('click',async e=>{
   if(e.target&&e.target.id==='up-file'){ui.upPick=Date.now();return;}
   const el=e.target.closest('[data-a]');if(!el) return;
@@ -2096,7 +2107,7 @@ function pushKarti(yer){
   const p=ui.push,veli=ui.role==='v';
   const ne=veli?'akşam hatırlatması, yeni görev, deneme sonucu ve öğretmen notları':'her akşamki günlük özet';
   let ic='';
-  if(p==='acik') ic=`<p class="small"><strong>✓ Bu cihazda bildirimler açık.</strong> ${ne[0].toUpperCase()+ne.slice(1)} telefonunuza gelir.</p><div class="row-btns"><button class="btn sm" data-a="pushdeneme">Deneme bildirimi gönder</button><button class="btn sm ghost" data-a="pushkapat">Bu cihazda kapat</button></div>`;
+  if(p==='acik') ic=`<p class="small"><strong>${icn('check')} Bu cihazda bildirimler açık.</strong> ${ne[0].toUpperCase()+ne.slice(1)} telefonunuza gelir.</p><div class="row-btns"><button class="btn sm" data-a="pushdeneme">Deneme bildirimi gönder</button><button class="btn sm ghost" data-a="pushkapat">Bu cihazda kapat</button></div>`;
   else if(p==='kapali') ic=`<p class="small">Uygulama kapalıyken de ${ne} telefonunuza gelsin.</p><div class="row-btns"><button class="btn sm pri" data-a="pushac">Bildirimleri aç</button>${yer==='banner'?'<button class="btn sm ghost" data-a="pushsonra">Şimdi değil</button>':''}</div>`;
   else if(p==='ios') ic=`<p class="small"><strong>iPhone’da bildirim için önce uygulamayı ana ekrana ekleyin:</strong> Safari’de alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokunun → <b>Ana Ekrana Ekle</b>. Sonra Ödev Takip Defteri’ni ana ekrandaki simgeden açıp buradan “Bildirimleri aç”a dokunun. (iOS 16.4 ve üstü gerekir.)</p>`;
   else if(p==='engelli') ic=`<p class="small">Bildirimler bu tarayıcıda engellenmiş. Adres çubuğundaki kilit simgesine dokunup <b>Bildirimler → İzin ver</b> seçin, sonra sayfayı yenileyin.</p>`;
