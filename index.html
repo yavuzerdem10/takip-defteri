@@ -129,6 +129,9 @@ tfoot td{font-weight:700;border-bottom:0}
 .tw{overflow-x:auto}
 tr.click{cursor:pointer}
 tr.click:hover td{background:var(--accent-soft)}
+.ryorum{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}.ryorum li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--good) 30%,transparent);background:var(--good-soft)}.ryorum li.o{border-color:color-mix(in srgb,var(--warn) 30%,transparent);background:var(--warn-soft)}.ryorum li.g b{color:var(--good)}.ryorum li.o b{color:var(--warn)}.ryorum b{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.rbant{list-style:none;margin:6px 0;padding:0}.rbant li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.rbant li:last-child{border-bottom:0}
+.rapor .tiles{margin-top:6px}.rtiles{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:900px){.rtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}tr.bos td{background:var(--bg)}
 .up{color:var(--good);font-weight:700} .down{color:var(--crit);font-weight:700}
 
 /* görev kartları */
@@ -366,9 +369,9 @@ form.card{margin:0}
 <script>
 (function(){
 'use strict';
-const SORU_DERSLER=['Matematik','Türkçe','Fen Bilimleri','Sosyal Bilgiler','İngilizce'];
-const GOREV_DERSLER=['Matematik','Türkçe','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Okuma','Genel'];
-const KISA={'Matematik':'Mat','Türkçe':'Türkçe','Fen Bilimleri':'Fen','Sosyal Bilgiler':'Sosyal','İngilizce':'İng.','Din Kültürü':'Din'};
+const SORU_DERSLER=['Matematik','Türkçe','Paragraf','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Din Kültürü'];
+const GOREV_DERSLER=['Matematik','Türkçe','Fen Bilimleri','Sosyal Bilgiler','İngilizce','Din Kültürü','Okuma','Genel'];
+const KISA={'Matematik':'Mat','Türkçe':'Türkçe','Fen Bilimleri':'Fen','Sosyal Bilgiler':'Sosyal','İngilizce':'İng.','Din Kültürü':'Din','Paragraf':'Prg.'};
 const TUR={odev:'Ödev',arastirma:'Araştırma',kitap:'Kitap okuma'};
 const ST={bekliyor:['Bekliyor','neutral'],gecikti:['İşaretlenmedi','crit'],veli_tam:['Kontrol bekliyor','warn'],veli_eksik:['Veli: eksik yapıldı','warn'],veli_yok:['Veli: yapılmadı','crit'],onay:['Tamamlandı','good'],eksik:['Eksik, tekrar','crit']};
 const BIRIM={soru:'soru',sayfa:'sayfa',etkinlik:'etkinlik',madde:'madde'};
@@ -416,7 +419,7 @@ const SB_URL='https://fyepdtgrdnjkvubpcitg.supabase.co';
 const SB_KEY='sb_publishable_p-HWiul2F2XpTOFO0E9uFA_P9MXqwdM';   // herkese açık anahtar (tarayıcıda görünmesi normal)
 const VELI_EPOSTA=kod=>'v'+kod+'@veli.example.com';
 const AD_KURALI=/^[a-z0-9._]{4,20}$/;
-const DERS_SUTUN={'Matematik':'soru_mat','Türkçe':'soru_turkce','Fen Bilimleri':'soru_fen','Sosyal Bilgiler':'soru_sosyal','İngilizce':'soru_ing'};
+const DERS_SUTUN={'Matematik':'soru_mat','Türkçe':'soru_turkce','Fen Bilimleri':'soru_fen','Sosyal Bilgiler':'soru_sosyal','İngilizce':'soru_ing','Din Kültürü':'soru_din','Paragraf':'soru_paragraf'};
 const DEF_EXAM=[{ad:'Türkçe',soru:20},{ad:'Matematik',soru:20},{ad:'Fen Bilimleri',soru:20},{ad:'Sosyal Bilgiler',soru:10},{ad:'İngilizce',soru:10},{ad:'Din Kültürü',soru:10}];
 let sb=null,S=null,G=null,ME=null;
 const ui={upRef:'',role:null,sid:null,view:'pano',pview:'bugun',filter:'all',openTask:null,openExam:null,draft:null,modal:null,profile:null,chartDers:'Toplam',logDate:TODAY,confirmDel:null,loginErr:'',period:'hafta',noteFilter:'acik',busy:false,board:null,loading:false};
@@ -435,7 +438,7 @@ function hataMetni(e){
 function ayarlarOku(g){
   const a=g.ayarlar||{},h=a.haftalik_hedef||{};
   return {className:g.ad,netRule:a.net_kurali??3,
-    targets:{'Matematik':h.mat??100,'Türkçe':h.turkce??50,'Fen Bilimleri':h.fen??40,'Sosyal Bilgiler':h.sosyal??20,'İngilizce':h.ing??20},
+    targets:{'Matematik':h.mat??100,'Türkçe':h.turkce??50,'Fen Bilimleri':h.fen??40,'Sosyal Bilgiler':h.sosyal??20,'İngilizce':h.ing??20,'Din Kültürü':h.din??10,'Paragraf':h.paragraf??20},
     okumaHedef:a.okuma_hedef??120,okulDersleri:a.okul_dersleri||OKUL_DERS.slice(),donemBas:g.donem_bas,yilBas:g.yil_bas,
     examTemplate:a.deneme_sablonu||DEF_EXAM.map(x=>({...x})),haftasonuSay:!!a.haftasonu_say,
     hatirlatma:a.veli_hatirlatma||'20:30',ozet:a.ogretmen_ozet||'21:30',sabah:'08:00'};
@@ -443,7 +446,7 @@ function ayarlarOku(g){
 function ayarlarYaz(st){
   const t=st.targets;
   return {net_kurali:+st.netRule,haftasonu_say:!!st.haftasonuSay,veli_hatirlatma:st.hatirlatma,ogretmen_ozet:st.ozet,
-    haftalik_hedef:{mat:+t['Matematik']||0,turkce:+t['Türkçe']||0,fen:+t['Fen Bilimleri']||0,sosyal:+t['Sosyal Bilgiler']||0,ing:+t['İngilizce']||0},
+    haftalik_hedef:{mat:+t['Matematik']||0,turkce:+t['Türkçe']||0,fen:+t['Fen Bilimleri']||0,sosyal:+t['Sosyal Bilgiler']||0,ing:+t['İngilizce']||0,din:+t['Din Kültürü']||0,paragraf:+t['Paragraf']||0},
     okuma_hedef:+st.okumaHedef||0,okul_dersleri:st.okulDersleri,deneme_sablonu:st.examTemplate};
 }
 
@@ -452,7 +455,7 @@ async function yukle(){
   G=gl[0];if(!G) throw new Error('Bu hesaba bağlı bir grup bulunamadı.');
   const bas=addDays(G.donem_bas<G.yil_bas?G.donem_bas:G.yil_bas,-14);
   const ogrt=ME.rol==='ogretmen';
-  const [ogr,gor,hed,isr,kay,odv,den,son,nt,du,sab,sabg,dos,alc,bil,deg,vp,dy,dyo]=await Promise.all([
+  const [ogr,gor,hed,isr,kay,odv,den,son,nt,du,sab,sabg,dos,alc,bil,deg,vp,dy,dyo,hr,gr]=await Promise.all([
     q(sb.from('ogrenciler').select('*').order('ad')),
     q(sb.from('gorevler').select('*')),
     q(sb.from('gorev_hedefleri').select('*').limit(20000)),
@@ -472,6 +475,8 @@ async function yukle(){
     ogrt?q(sb.from('profiller').select('id,kullanici_adi,sifre_degisti').eq('rol','veli')):Promise.resolve([]),
     q(sb.from('duyurular').select('*').order('olusturma',{ascending:false}).limit(60)),
     q(sb.from('duyuru_okumalari').select('*')),
+    q(sb.from('haftalik_raporlar').select('*').order('hafta_bas',{ascending:false}).limit(5000)),
+    ogrt?q(sb.from('grup_raporlari').select('*').order('hafta_bas',{ascending:false}).limit(200)):Promise.resolve([]),
   ]);
   const s={settings:ayarlarOku(G),students:[],tasks:[],marks:{},logs:[],exams:[],notes:[],durum:[],notifs:[],templates:[],files:[],evals:{}};
   s.students=ogr.map(o=>({id:o.id,name:o.ad,parent:o.veli_ad||'',vis:o.gorunur,activeSince:o.aktif_bas,askida:o.askida,kod:o.veli_kodu,veliVar:!!o.veli_id,veliId:o.veli_id,veliAd:(vp.find(p=>p.id===o.veli_id)||{}).kullanici_adi||null,veliSifre:!!(vp.find(p=>p.id===o.veli_id)||{}).sifre_degisti}));
@@ -495,6 +500,8 @@ async function yukle(){
   s.notifs=bil.map(b=>({id:b.id,sid:ui.sid,text:b.metin,at:tarihTR(b.olusturma),go:b.hedef,read:b.okundu}));
   s.duyurular=dy.map(d=>({id:d.id,metin:d.metin,zaman:d.olusturma}));
   s.okuyan={};dyo.forEach(o=>{(s.okuyan[o.duyuru_id]=s.okuyan[o.duyuru_id]||new Set()).add(o.veli_id);});
+  s.raporlar=hr.map(r=>({sid:r.ogrenci_id,hafta:r.hafta_bas,v:r.veri}));
+  s.grupRapor=gr.map(r=>({hafta:r.hafta_bas,v:r.veri}));
   S=s;
 }
 
@@ -922,7 +929,7 @@ function vLogin(){
 function tShell(body){
   const pend=pendingList().length,openN=threads().filter(t=>t.open).length;
   const gYeni=gunlukBekleyen(TODAY).length;
-  const nav=[['pano','Pano'],['gunluk','Günlük',gYeni],['gorevler','Görevler'],['kontrol','Kontrol',pend],['notlar','Notlar · Duyuru',openN],['denemeler','Denemeler'],['dosyalar','Dosyalar'],['ogrenciler','Öğrenciler'],['grup','Enler ve akış'],['ayarlar','Ayarlar']];
+  const nav=[['pano','Pano'],['gunluk','Günlük',gYeni],['rapor','Haftalık rapor'],['gorevler','Görevler'],['kontrol','Kontrol',pend],['notlar','Notlar · Duyuru',openN],['denemeler','Denemeler'],['dosyalar','Dosyalar'],['ogrenciler','Öğrenciler'],['grup','Enler ve akış'],['ayarlar','Ayarlar']];
   return `<header class="top"><div class="brand"><span class="logo">${LOGO}</span><div><strong>Ödev Takip Defteri</strong><small>${esc(S.settings.className)}</small></div></div>
    <div class="top-r"><span class="role">${esc(ME.ad)}</span><button class="btn ghost sm" data-a="refresh" title="Verileri yenile">Yenile</button><button class="iconbtn" data-a="bell" aria-label="Bildirimler">${BELL}${(()=>{const u=S.notifs.filter(n=>!n.read).length;return u?`<span class="badge">${u}</span>`:'';})()}</button><button class="btn ghost sm" data-a="logout">Çıkış</button></div></header>
    <div class="tbody"><nav class="side" aria-label="Öğretmen menüsü">${nav.map(([v,l,b])=>`<button class="nav ${ui.view===v?'on':''}" data-a="go" data-v="${v}">${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>
@@ -1194,6 +1201,7 @@ function vProfile(sid){
    <div class="tile"><b>${nInt(wk.soruT)}</b><span>Bu hafta soru</span><small>Hedef ${nInt(targetTotal())}</small></div>
    <div class="tile pen"><b>${streak(sid)} gün</b><span>Çalışma serisi</span><small>Hafta sonu ve mazeret günleri seriyi bozmaz</small></div>
   </div>
+  ${raporKart(sid,true)}
   ${devSections(sid,true)}
   <div class="grid2">
    <section class="card"><div class="card-h"><h2>Notlar ve durum bildirimleri</h2></div>
@@ -1310,7 +1318,7 @@ function logCard(sid,ro){
    ${l&&l.gordu?`<div class="gordu-not">✓ Öğretmen bu kaydı gördü · ${saat(l.gordu)}${l.tepki?`<br><strong>“${esc(l.tepki)}”</strong>`:''}</div>`:''}
    ${odevHtml}
    <div class="sec"><h3>Soru çözümü</h3><p class="small muted">Her ders için kaç soru çözüldüğüne dokunun; doğru–yanlış gerekmez.</p></div>
-   ${SORU_DERSLER.map(d=>chipRow(d,d,l?(l.soru[d]||0):0,QS)).join('')}
+   ${SORU_DERSLER.map(d=>chipRow(d,d==='Paragraf'?'↳ Paragraf sorusu <small class="muted">(Türkçe dışında)</small>':d,l?(l.soru[d]||0):0,QS)).join('')}
    ${chipRow('sayfa','Kitap okuma (sayfa)',l?(l.sayfa||0):0,QP)}
    <div class="field"><label for="lg-book">Okunan kitap</label><input id="lg-book" type="text" value="${esc(l&&l.kitap?l.kitap:lastBook(sid))}" data-a="qbook" placeholder="Kitabın adı" ${ro?'disabled':''}></div>
    ${ro?'':`<div class="row-btns"><button class="btn" data-a="likeprev">Önceki günün aynısı</button><button class="btn" data-a="nostudy">Bugün çalışmadık</button></div>`}
@@ -1343,9 +1351,85 @@ function vPBugun(){
   ${marked.length?`<section style="display:flex;flex-direction:column;gap:10px"><h2>İşaretledikleriniz</h2><p class="small muted">Öğretmen kontrol edince “Tamamlandı” olur.</p>${marked.map(t=>ptask(t,sid,ro)).join('')}</section>`:''}
   <details class="card"><summary>Öğretmenin onayladıkları, son 2 hafta (${done.length})</summary><ul class="list" style="margin-top:10px">${done.map(t=>`<li><span>${esc(t.title)}</span>${pill('onay')}</li>`).join('')||'<li class="empty">Yok</li>'}</ul></details>`;
 }
+/* ---------- haftalık rapor ---------- */
+const RAPOR_DERS={mat:'Matematik',turkce:'Türkçe',paragraf:'Paragraf',fen:'Fen Bilimleri',sosyal:'Sosyal Bilgiler',ing:'İngilizce',din:'Din Kültürü'};
+const BANT={ust:['ortalamanın üstünde','good'],orta:['ortalama civarında','neutral'],alt:['ortalamanın biraz altında','warn']};
+const haftaEtiket=h=>fmt(h)+' – '+fmt(addDays(h,6));
+function farkHtml(a,b,birim){
+  if(b==null) return '';
+  if(a>b) return `<span class="up">▲ ${nInt(a-b)}${birim||''}</span>`;
+  if(a<b) return `<span class="down">▼ ${nInt(b-a)}${birim||''}</span>`;
+  return '<span class="muted">aynı</span>';
+}
+function raporHaftalari(list){const hs=[...new Set(list.map(r=>r.hafta))].sort().reverse();return hs.slice(0,6);}
+function haftaSecici(hs,sec){
+  return hs.length>1?`<div class="chips">${hs.map((h,i)=>`<button class="chipbtn ${h===sec?'on':''}" data-a="rhafta" data-v="${h}">${i===0?'Son hafta':fmt(h)}</button>`).join('')}</div>`:'';
+}
+function raporYorum(v){
+  const b=v.bu,o=v.onceki,h=v.hedef||{},hs=h.soru||{},out={guclu:null,odak:null};
+  const oran=Object.keys(RAPOR_DERS).filter(k=>+hs[k]>0).map(k=>[k,(+b.soru[k]||0)/(+hs[k])]).sort((x,y)=>y[1]-x[1]);
+  if(oran.length&&oran[0][1]>=0.8){const [k,x]=oran[0];out.guclu=`${RAPOR_DERS[k]} sorusunda ${x>=1?'haftalık hedef tamamlandı':'haftalık hedefe çok yaklaşıldı'} (%${Math.round(x*100)}).`;}
+  else if(o&&b.soru_toplam>o.soru_toplam&&o.soru_toplam>0) out.guclu=`Geçen haftaya göre ${nInt(b.soru_toplam-o.soru_toplam)} soru daha fazla çözdü.`;
+  else if(b.aktif_gun>=Math.max(1,(v.gun_say||5)-1)) out.guclu='Haftanın neredeyse her günü çalıştı.';
+  else if(b.sayfa>0) out.guclu=`Bu hafta ${nInt(b.sayfa)} sayfa kitap okudu.`;
+  const dusuk=oran.filter(x=>x[1]<0.6);
+  if(dusuk.length){const [k,x]=dusuk[dusuk.length-1];out.odak=x===0?`Bu hafta ${RAPOR_DERS[k]} sorusu çözülmedi; gelecek hafta ona da biraz zaman ayrılabilir.`:`${RAPOR_DERS[k]} için gelecek hafta biraz daha zaman ayrılabilir (hedefe göre %${Math.round(x*100)}).`;}
+  else if(h.sayfa&&b.sayfa<h.sayfa*0.6) out.odak='Kitap okumaya her gün birkaç sayfa eklemek iyi olur.';
+  return out;
+}
+function raporKart(sid,teacher){
+  const rs=S.raporlar.filter(r=>r.sid===sid).sort((a,b)=>b.hafta.localeCompare(a.hafta));
+  if(!rs.length) return `<section class="card"><div class="card-h"><h2>Haftalık rapor</h2></div><p class="empty">İlk haftalık rapor Pazar akşamı saat 19.00’da hazırlanır.</p></section>`;
+  const hs=raporHaftalari(rs),r=rs.find(x=>x.hafta===ui.raporHafta)||rs[0],v=r.v,b=v.bu,o=v.onceki||{},h=v.hedef||{};
+  const head=`<div class="card-h"><h2>Haftalık rapor · ${haftaEtiket(r.hafta)}</h2>${haftaSecici(hs,r.hafta)}</div>`;
+  if(!b.kayit_gun) return `<section class="card">${head}<p class="empty">Bu hafta için kayıt girilmedi.${o.kayit_gun?` Geçen hafta ${o.aktif_gun} gün çalışılmıştı.`:''}</p></section>`;
+  const y=raporYorum(v),tamOran=b.odev_top?Math.round(100*b.odev_tam/b.odev_top):null;
+  const tiles=`<div class="tiles rtiles">
+    <div class="tile"><b>${b.aktif_gun} gün</b><span>Çalışılan gün</span><small>${farkHtml(b.aktif_gun,o.aktif_gun)} geçen haftaya göre</small></div>
+    <div class="tile"><b>${nInt(b.soru_toplam)}</b><span>Çözülen soru</span><small>${farkHtml(b.soru_toplam,o.soru_toplam)}${h.soru_toplam?` · hedefe göre %${Math.round(100*b.soru_toplam/h.soru_toplam)}`:''}</small></div>
+    <div class="tile"><b>${nInt(b.sayfa)}</b><span>Okunan sayfa</span><small>${farkHtml(b.sayfa,o.sayfa)}${h.sayfa?` · hedef ${nInt(h.sayfa)}`:''}</small></div>
+    <div class="tile"><b>${b.odev_top?b.odev_tam+' / '+b.odev_top:'—'}</b><span>Okul ödevi tamam</span><small>${tamOran!=null?'%'+tamOran:'Bildirim yok'}</small></div></div>`;
+  const ders=Object.keys(RAPOR_DERS).filter(k=>(+(h.soru||{})[k]||0)>0||(+b.soru[k]||0)>0).map(k=>barRow(KISA[RAPOR_DERS[k]]||RAPOR_DERS[k],+b.soru[k]||0,+(h.soru||{})[k]||0)).join('');
+  const yorum=(y.guclu||y.odak)?`<ul class="ryorum">${y.guclu?`<li class="g"><b>Güçlü yan</b><span>${esc(y.guclu)}</span></li>`:''}${y.odak?`<li class="o"><b>Odak</b><span>${esc(y.odak)}</span></li>`:''}</ul>`:'';
+  let kiyas='';
+  if(!teacher){
+    kiyas=v.bant?`<div class="sec"><h3>Sınıfla genel karşılaştırma</h3><ul class="rbant">${[['aktif_gun','Çalışılan gün'],['soru','Soru çözümü'],['sayfa','Kitap okuma'],['odev','Okul ödevi']].filter(([k])=>v.bant[k]).map(([k,l])=>`<li><span>${l}</span><span class="pill ${BANT[v.bant[k]][1]}">${BANT[v.bant[k]][0]}</span></li>`).join('')}</ul>
+      <p class="small muted">Karşılaştırma, o hafta kayıt giren öğrencilerin ortalamasına göredir. Sıralama yapılmaz; asıl önemli olan çocuğunuzun kendi gelişimidir.</p></div>`
+      :`<p class="small muted">Sınıfla genel karşılaştırma, haftada en az 5 öğrenci kayıt girdiğinde gösterilir.</p>`;
+  } else {
+    const g=S.grupRapor.find(x=>x.hafta===r.hafta);
+    if(g&&g.v.ort) kiyas=`<p class="small muted">Sınıf ortalaması (veri giren ${g.v.n} öğrenci): ${String(g.v.ort.aktif_gun).replace('.',',')} gün · ${nInt(g.v.ort.soru_toplam)} soru · ${nInt(g.v.ort.sayfa)} sayfa.</p>`;
+  }
+  return `<section class="card rapor">${head}${tiles}${yorum}<div class="sec"><h3>Ders bazında soru</h3><p class="small muted">Çizgi: haftalık hedef</p></div>${ders}${kiyas}</section>`;
+}
+function vRapor(){
+  const gs=[...S.grupRapor].sort((a,b)=>b.hafta.localeCompare(a.hafta));
+  const bas=`<div class="head"><div><h1>Haftalık rapor</h1><p>Her Pazar 19.00’da hazırlanır; size ve velilere bildirim gider.</p></div></div>`;
+  if(!gs.length) return bas+`<section class="card"><p class="empty">Henüz rapor yok. İlk rapor Pazar akşamı oluşacak.</p></section>`;
+  const hs=gs.map(g=>g.hafta).slice(0,6),g=gs.find(x=>x.hafta===ui.raporHafta)||gs[0],ort=g.v.ort||{};
+  const rows=S.students.map(s=>[s,S.raporlar.find(r=>r.sid===s.id&&r.hafta===g.hafta)]).filter(x=>x[1]);
+  const fark=(v,o)=>{if(o==null||!ort)return '';const d=Math.round(v-o);return d>0?`<span class="up">+${nInt(d)}</span>`:d<0?`<span class="down">−${nInt(-d)}</span>`:'<span class="muted">±0</span>';};
+  const tr=rows.map(([s,r])=>{const b=r.v.bu,o=r.v.onceki||{};
+    if(!b.kayit_gun) return `<tr class="bos"><td><button class="link" data-a="student" data-s="${s.id}">${esc(s.name)}</button></td><td colspan="6" class="muted">Bu hafta kayıt yok${o.kayit_gun?' (geçen hafta '+o.aktif_gun+' gün)':''}</td></tr>`;
+    const dus=(o.soru_toplam>=30&&b.soru_toplam<o.soru_toplam*0.7)||b.aktif_gun<=o.aktif_gun-2;
+    return `<tr><td><button class="link" data-a="student" data-s="${s.id}">${esc(s.name)}</button>${dus?' <span class="pill warn">düşüş</span>':''}</td>
+      <td class="n">${b.aktif_gun} ${fark(b.aktif_gun,ort.aktif_gun)}</td><td class="n">${nInt(b.soru_toplam)} ${fark(b.soru_toplam,ort.soru_toplam)}</td>
+      <td class="n">${farkHtml(b.soru_toplam,o.soru_toplam)}</td><td class="n">${nInt(b.soru.paragraf||0)}</td><td class="n">${nInt(b.sayfa)} ${fark(b.sayfa,ort.sayfa)}</td><td class="n">${b.odev_top?Math.round(100*b.odev_tam/b.odev_top)+'%':'—'}</td></tr>`;}).join('');
+  return bas+`<section class="card"><div class="card-h"><h2>${haftaEtiket(g.hafta)}</h2>${haftaSecici(hs,g.hafta)}</div>
+   <div class="tiles rtiles">
+    <div class="tile"><b>${g.v.n} / ${g.v.ogrenci}</b><span>Veri giren öğrenci</span><small>Ortalamaya yalnızca bunlar katılır</small></div>
+    <div class="tile"><b>${ort.soru_toplam!=null?nInt(ort.soru_toplam):'—'}</b><span>Ortalama soru</span><small>Hedef ${nInt((g.v.hedef||{}).soru_toplam||0)}</small></div>
+    <div class="tile"><b>${ort.aktif_gun!=null?String(ort.aktif_gun).replace('.',','):'—'}</b><span>Ortalama çalışılan gün</span><small>Hafta sonu dahil 7 gün içinde</small></div>
+    <div class="tile pen"><b>${g.v.dus||0}</b><span>Düşüş gösteren</span><small>Soru %30+ azaldı ya da 2+ gün az çalıştı</small></div>
+   </div></section>
+  <section class="card"><div class="card-h"><h2>Öğrenciler</h2><span class="small muted">Yeşil/kırmızı sayı: sınıf ortalamasından fark</span></div>
+   <div class="tw"><table><thead><tr><th>Öğrenci</th><th class="n">Gün</th><th class="n">Soru</th><th class="n">Geçen haftaya göre</th><th class="n">Paragraf</th><th class="n">Sayfa</th><th class="n">Ödev</th></tr></thead><tbody>${tr}</tbody></table></div>
+   <p class="small muted">Veliler bu tabloyu görmez. Veli yalnızca kendi çocuğunun haftasını, geçen haftayla farkını ve (en az 5 öğrenci veri girdiyse) sayı içermeyen bir bandı görür: “ortalamanın üstünde / civarında / biraz altında”.</p></section>`;
+}
 function vPGelisim(){
   const sid=ui.sid,ts=taskStats(sid,S.settings.donemBas,TODAY),ls=logSum(sid,S.settings.donemBas,TODAY);
   return `<div><h1>Gelişim</h1><p class="muted">Dönem başından (${fmt(S.settings.donemBas)}) bu yana.</p></div>
+  ${raporKart(sid,false)}
   <div class="tiles"><div class="tile"><b>${pct(ts.pct)}</b><span>Görev tamamlama</span><small>${ts.done} / ${ts.n}</small></div><div class="tile"><b>${nInt(ls.soruT)}</b><span>Çözülen soru</span><small>Dönem toplamı</small></div><div class="tile pen"><b>${nInt(ls.sayfa)}</b><span>Okunan sayfa</span><small>${ls.kitaplar.size} kitap</small></div></div>
   ${devSections(sid,false)}`;
 }
@@ -1587,7 +1671,7 @@ function render(){
   const sy=window.scrollY;let html;
   if(ui.loading) html=`<div class="login"><div class="login-box"><div class="brand"><span class="logo">${LOGO}</span><div><strong style="font-size:1.4rem">Ödev Takip Defteri</strong><small>Yükleniyor…</small></div></div></div></div>`;
   else if(!ui.role) html=vLogin();
-  else if(ui.role==='t'){const v={pano:vPano,gunluk:vGunluk,gorevler:vGorevler,kontrol:vKontrol,notlar:vNotlar,denemeler:vDenemeler,dosyalar:vDosyalar,ogrenciler:vOgrenciler,grup:vGrup,ayarlar:vAyarlar}[ui.view]||vPano;html=tShell(v());}
+  else if(ui.role==='t'){const v={pano:vPano,gunluk:vGunluk,rapor:vRapor,gorevler:vGorevler,kontrol:vKontrol,notlar:vNotlar,denemeler:vDenemeler,dosyalar:vDosyalar,ogrenciler:vOgrenciler,grup:vGrup,ayarlar:vAyarlar}[ui.view]||vPano;html=tShell(v());}
   else if(!ui.sid) html=`<div class="login"><div class="login-box"><section class="card"><h2>Öğrenci bağlantısı bulunamadı</h2><p class="muted">Bu veli hesabı henüz bir öğrenciye bağlı değil. Lütfen öğretmenle iletişime geçin.</p><button class="btn" data-a="logout">Çıkış</button></section></div></div>`;
   else{const v={bugun:vPBugun,gelisim:vPGelisim,grup:vPGrup,dosyalar:vPDosyalar,notlar:vPNotlar}[ui.pview]||vPBugun;html=pShell(v());}
   app.innerHTML=html+(ui.role?vModal():'');
@@ -1702,6 +1786,7 @@ document.addEventListener('click',async e=>{
     case 'opentask': ui.view='gorevler';ui.filter='all';ui.openTask=el.dataset.t;render();{const x=document.getElementById('task-'+el.dataset.t);if(x)x.scrollIntoView({block:'start'});}return;
     case 'filter': ui.filter=el.dataset.v;break;
     case 'nfilter': ui.noteFilter=el.dataset.v;break;
+    case 'rhafta': ui.raporHafta=el.dataset.v;break;
     case 'period': ui.period=el.dataset.v;if(ui.role==='v'){render();panoYukle();return;}break;
     case 'toggletask': ui.openTask=ui.openTask===el.dataset.t?null:el.dataset.t;break;
     case 'newtask': ui.modal={type:'task'};break;
@@ -2021,8 +2106,8 @@ function pushKarti(yer){
 }
 function hedefeGit(h){
   h=h||'bugun';
-  if(ui.role==='v'){goTop(()=>{ui.pview=['bugun','gelisim','grup','dosyalar','notlar'].includes(h)?h:'bugun';ui.modal=null;});if(ui.pview==='grup')panoYukle();}
-  else goTop(()=>{ui.view=['pano','gunluk','kontrol','gorevler','ogrenciler','denemeler','dosyalar','notlar','ayarlar'].includes(h)?h:'pano';ui.profile=null;ui.modal=null;});
+  if(ui.role==='v'){goTop(()=>{ui.pview=h==='rapor'?'gelisim':['bugun','gelisim','grup','dosyalar','notlar'].includes(h)?h:'bugun';ui.modal=null;});if(ui.pview==='grup')panoYukle();}
+  else goTop(()=>{ui.view=['pano','gunluk','rapor','kontrol','gorevler','ogrenciler','denemeler','dosyalar','notlar','ayarlar'].includes(h)?h:'pano';ui.profile=null;ui.modal=null;});
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tur==='bildirim-ac'&&ui.role){yukle().then(()=>hedefeGit(e.data.hedef)).catch(()=>{});}});
 
